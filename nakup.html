@@ -28,8 +28,7 @@
 </section>
 <section class="card">
 <div class="hd"><h2>Přidat</h2></div>
-<form id="f" style="margin:0"><div class="nf"><input id="title" type="text" list="dl" placeholder="Co koupit?" required maxlength="100" autocomplete="off"><button class="add" type="submit" aria-label="Přidat"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button></div>
-<datalist id="dl"></datalist></form>
+<form id="f" style="margin:0"><div class="nf"><input id="title" type="text" placeholder="Co koupit?" required maxlength="100" autocomplete="off"><button class="add" type="submit" aria-label="Přidat"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button></div></form>
 <div class="hint">Víc věcí najednou odděl čárkou, třeba „mléko, chleba, máslo“.</div>
 </section>
 </div></div>
@@ -51,7 +50,7 @@ $("cnt").textContent=o.length?o.length+" položek":"";
 const l=$("open");l.innerHTML="";if(o.length)o.forEach(t=>l.append(row(t)));else l.innerHTML='<div class="empty" style="padding:8px 0">Nic není potřeba. 🎉</div>';
 $("dsec").hidden=!dn.length;$("dcnt").textContent="Koupeno ("+dn.length+")";
 const q=$("done");q.innerHTML="";dn.forEach(t=>q.append(row(t)));
-$("dl").innerHTML="";[...new Set(K.map(t=>t.title.toLowerCase()))].sort().forEach(v=>{const o=document.createElement("option");o.value=v;$("dl").append(o)})}
+}
 $("clr").onclick=()=>K.filter(t=>t.done).forEach(t=>del("shop",t.id));
 $("f").onsubmit=e=>{e.preventDefault();const p=$("title").value.split(/[,;]/).map(s=>s.trim()).filter(Boolean).slice(0,30);if(!p.length)return;
 const b=Date.now();p.forEach((title,i)=>{put("shop",{id:(b+i)+""+Math.floor(100+Math.random()*900),title:title.slice(0,100),done:false});qn("add",title.slice(0,100))});$("f").reset();$("title").focus()};
