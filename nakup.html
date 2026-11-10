@@ -16,6 +16,13 @@
 .nf input{flex:1;min-width:0}
 .nf button{width:46px;padding:0;display:flex;align-items:center;justify-content:center}
 .hint{color:var(--mut);font-size:13px;margin-top:8px}
+.gh{display:flex;align-items:center;gap:8px;font:700 13px var(--f);margin:16px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+.gh:first-child{margin-top:0}.gh+.tk{border-top:0}
+.gh i{width:10px;height:10px;border-radius:50%;display:inline-block}.gh span{color:var(--mut);font-weight:500}
+.cd{width:14px;height:14px;border-radius:50%;border:0;padding:0;cursor:pointer;flex:none}
+#cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.cc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--br);background:transparent;border-radius:999px;padding:6px 11px;font-size:13px;color:var(--tx);cursor:pointer}
+.cc i{width:9px;height:9px;border-radius:50%;display:inline-block}.cc.on{color:#fff;border-color:transparent}
 </style></head>
 <body><div class="wrap" style="max-width:640px">
 <header><a href="index.html">‹ HUB</a><h1>Nákup</h1></header><div id="msg"></div>
@@ -28,8 +35,9 @@
 </section>
 <section class="card">
 <div class="hd"><h2>Přidat</h2></div>
+<div id="cats"></div>
 <form id="f" style="margin:0"><div class="nf"><input id="title" type="text" placeholder="Co koupit?" required maxlength="100" autocomplete="off"><button class="add" type="submit" aria-label="Přidat"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button></div></form>
-<div class="hint">Víc věcí najednou odděl čárkou, třeba „mléko, chleba, máslo“.</div>
+<div class="hint">Víc věcí najednou odděl čárkou, třeba „mléko, chleba, máslo“. Všechny dostanou vybranou kategorii.</div>
 </section>
 </div></div>
 <script type="module">
@@ -41,19 +49,24 @@ const Q={add:[],buy:[]};let qt=null;
 const qn=(k,t)=>{Q[k].push(t);clearTimeout(qt);qt=setTimeout(flushQ,15000)};
 async function flushQ(){clearTimeout(qt);qt=null;const a=Q.add.splice(0),b=Q.buy.splice(0);if(!a.length&&!b.length)return;const me=await whoami();const err=await ghDispatch("shop.yml",{add:a.join(", ").slice(0,300),buy:b.join(", ").slice(0,300),uid:me.uid,who:me.who});if(err)msg("Upozornění druhému se neodeslalo. "+err)}
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&qt)flushQ()});
+const CATS=[["Potraviny","#2a9d6f"],["Pečivo","#c77b2a"],["Ovoce a zelenina","#5f9e0f"],["Maso","#d9453b"],["Drogerie","#3e63dd"],["Domácnost","#8e4ec6"],["Lékárna","#0e8a9c"],["Ostatní","#6b7280"]];
+const ci=n=>{const i=CATS.findIndex(c=>c[0]===n);return i<0?CATS.length-1:i};
+let cat="Potraviny";try{const v=localStorage.getItem("shopcat");if(CATS.some(c=>c[0]===v))cat=v}catch(e){}
+function chips(){const b=$("cats");b.innerHTML="";CATS.forEach(([n,c])=>{const x=mk("button","cc"+(n===cat?" on":""));x.type="button";x.style.background=n===cat?c:"transparent";const i=document.createElement("i");i.style.background=n===cat?"#fff":c;x.append(i,document.createTextNode(n));x.onclick=()=>{cat=n;try{localStorage.setItem("shopcat",n)}catch(e){}chips()};b.append(x)})}
 const ts=t=>Number(String(t.id).slice(0,13))||0;
 function row(t){const d=mk("div","tk"+(t.done?" dn":"")),c=document.createElement("input");c.type="checkbox";c.checked=t.done;c.setAttribute("aria-label",t.done?"Vrátit na seznam":"Koupeno");c.onchange=()=>{put("shop",{...t,done:c.checked});if(c.checked)qn("buy",t.title)};
-d.append(c,mk("span","t",t.title));
+const k=CATS[ci(t.cat)],cd=mk("button","cd");cd.type="button";cd.style.background=k[1];cd.title="Kategorie: "+k[0]+" (klepnutím změníš)";cd.onclick=()=>put("shop",{...t,cat:CATS[(ci(t.cat)+1)%CATS.length][0]});
+d.append(c,mk("span","t",t.title),cd);
 const x=mk("button","x","×");x.title="Smazat";x.onclick=()=>del("shop",t.id);d.append(x);return d}
 function render(){const o=K.filter(t=>!t.done).sort((a,b)=>ts(a)-ts(b)),dn=K.filter(t=>t.done).sort((a,b)=>ts(b)-ts(a));
 $("cnt").textContent=o.length?o.length+" položek":"";
-const l=$("open");l.innerHTML="";if(o.length)o.forEach(t=>l.append(row(t)));else l.innerHTML='<div class="empty" style="padding:8px 0">Nic není potřeba. 🎉</div>';
+const l=$("open");l.innerHTML="";if(o.length)CATS.forEach(([n,c],i)=>{const g=o.filter(t=>ci(t.cat)===i);if(!g.length)return;const h=mk("div","gh"),d=document.createElement("i");d.style.background=c;h.append(d,document.createTextNode(n),mk("span","",g.length));l.append(h);g.forEach(t=>l.append(row(t)))});else l.innerHTML='<div class="empty" style="padding:8px 0">Nic není potřeba. 🎉</div>';
 $("dsec").hidden=!dn.length;$("dcnt").textContent="Koupeno ("+dn.length+")";
 const q=$("done");q.innerHTML="";dn.forEach(t=>q.append(row(t)));
 }
 $("clr").onclick=()=>K.filter(t=>t.done).forEach(t=>del("shop",t.id));
 $("f").onsubmit=e=>{e.preventDefault();const p=$("title").value.split(/[,;]/).map(s=>s.trim()).filter(Boolean).slice(0,30);if(!p.length)return;
-const b=Date.now();p.forEach((title,i)=>{put("shop",{id:(b+i)+""+Math.floor(100+Math.random()*900),title:title.slice(0,100),done:false});qn("add",title.slice(0,100))});$("f").reset();$("title").focus()};
-render();
-sync("shop",d=>{K=d.map(t=>({id:t.id,title:String(t.title||""),done:t.done===true})).filter(t=>t.title);render()});
+const b=Date.now();p.forEach((title,i)=>{put("shop",{id:(b+i)+""+Math.floor(100+Math.random()*900),title:title.slice(0,100),done:false,cat});qn("add",title.slice(0,100))});$("f").reset();$("title").focus()};
+chips();render();
+sync("shop",d=>{K=d.map(t=>({id:t.id,title:String(t.title||""),done:t.done===true,cat:CATS.some(c=>c[0]===t.cat)?t.cat:"Ostatní"})).filter(t=>t.title);render()});
 </script></body></html>
