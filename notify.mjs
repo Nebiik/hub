@@ -54,7 +54,7 @@ else if(MODE==="morning"){
 await once("m_push",async()=>{console.log("Pushek (kalendář): "+await evPush(today,"d0","Dnes: "))});
 await once("m_mail",async()=>{
 if(!E.GMAIL_USER||!E.GMAIL_APP_PASSWORD||!E.MAIL_TO){console.warn("Chybí GMAIL_USER, GMAIL_APP_PASSWORD nebo MAIL_TO, e-mail přeskakuji.");return}
-const tasks=(await get("tasks")).filter(t=>t.done!==true&&t.title),shop=(await get("shop")).filter(t=>t.done!==true&&t.title);
+const tasks=(await get("tasks")).filter(t=>t.done!==true&&t.title),shop=(await get("shop")).filter(t=>t.done!==true&&t.title&&!t.del);
 let wx="";try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=49.1951&longitude=16.6068&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FPrague&forecast_days=1"),d=(await r.json()).daily,[ic,tx]=wc(d.weather_code[0]);wx=ic+" "+tx+", "+Math.round(d.temperature_2m_min[0])+"° až "+Math.round(d.temperature_2m_max[0])+"°, srážky "+(d.precipitation_probability_max[0]??"–")+" %"}catch(e){console.warn("Počasí se nenačetlo.")}
 const ser=(await get("series")).filter(x=>x.st==="w"&&x.title&&String(x.day)===String(new Date(today+"T12:00:00").getDay())),m=build(evs,tasks,shop,wx,ser);
 await nodemailer.createTransport({service:"gmail",auth:{user:E.GMAIL_USER,pass:E.GMAIL_APP_PASSWORD}}).sendMail({from:'"HUB" <'+E.GMAIL_USER+">",to:E.MAIL_TO,subject:m.subject,html:m.html,text:m.text});console.log("E-mail odeslán.")})}

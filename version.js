@@ -1,5 +1,6 @@
 // Nejnovější změna je nahoře. Číslo verze se počítá samo podle počtu záznamů.
 export const CHANGES=[
+"Nákup: koš (smazané položky jdou 2 dny vrátit) a tlačítko Vrátit hned po smazání",
 "Nákup: kategorie (Potraviny, Pečivo, Drogerie, Domácnost…) s barvami a seskupením seznamu",
 "Nákup: vypnuté našeptávání položek",
 "Svátek: ranní pushka v 9:30 „Dnes má svátek … Nezapomeň popřát!“ (jde vypnout v nastavení upozornění)",

@@ -88,7 +88,7 @@ const t=on(E,td),n=[];
 for(let k=1;k<=30&&n.length<2;k++){const dd=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k);on(E,ymd(dd)).forEach(e=>{if(n.length<2)n.push(dd.toLocaleDateString("cs-CZ",{day:"numeric",month:"numeric"})+" "+e.title)})}
 $("cs").textContent=t.length?"Dnes: "+t.map(e=>(e.time?e.time+" ":"")+e.title).join(", "):"Dnes nic naplánováno";
 $("cn").textContent=n.length?"Příště: "+n.join(", "):""});
-sync("shop",d=>{const o=d.filter(t=>t.done!==true&&t.title);$("ns").textContent=o.length?o.length+" k nákupu":"Nic není potřeba";$("nn").textContent=o.slice(0,3).map(t=>String(t.title)).join(", ")});
+sync("shop",d=>{const o=d.filter(t=>t.done!==true&&t.title&&t.del!==true);$("ns").textContent=o.length?o.length+" k nákupu":"Nic není potřeba";$("nn").textContent=o.slice(0,3).map(t=>String(t.title)).join(", ")});
 psync("xw",d=>{const i=dn(td)%KRIZ.length,p=KRIZ[i],x=d.find(q=>q.id==="p"+i);
 if(x&&x.ok){$("xs").textContent="Dnešní vyluštěna ✓";return}
 if(x&&typeof x.g==="string"){const a=[...x.g];let n=0,f=0;p.g.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!=="#"&&ch!=="·"){n++;if(a[r*p.w+c]&&a[r*p.w+c]!==".")f++}}));$("xs").textContent="Dnešní rozluštěna z "+Math.round(f/n*100)+" %";return}

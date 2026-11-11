@@ -23,6 +23,11 @@
 #cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .cc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--br);background:transparent;border-radius:999px;padding:6px 11px;font-size:13px;color:var(--tx);cursor:pointer}
 .cc i{width:9px;height:9px;border-radius:50%;display:inline-block}.cc.on{color:#fff;border-color:transparent}
+.ab{border:1px solid var(--br);background:transparent;border-radius:10px;padding:5px 10px;font-size:13px;cursor:pointer;color:var(--tx);white-space:nowrap}
+details summary{cursor:pointer;font:700 15px var(--f)}details[open] summary{margin-bottom:8px}
+.tk.tr .t{opacity:.55}
+#ut{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:90;display:flex;align-items:center;gap:14px;background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:14px;font-size:14px;max-width:calc(100% - 110px)}
+#ut button{border:0;background:none;color:var(--ac);font-weight:700;cursor:pointer;font-size:14px}
 </style></head>
 <body><div class="wrap" style="max-width:640px">
 <header><a href="index.html">‹ HUB</a><h1>Nákup</h1></header><div id="msg"></div>
@@ -39,7 +44,9 @@
 <form id="f" style="margin:0"><div class="nf"><input id="title" type="text" placeholder="Co koupit?" required maxlength="100" autocomplete="off"><button class="add" type="submit" aria-label="Přidat"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button></div></form>
 <div class="hint">Víc věcí najednou odděl čárkou, třeba „mléko, chleba, máslo“. Všechny dostanou vybranou kategorii.</div>
 </section>
+<details class="card"><summary id="tsum">Smazané</summary><div id="trash"></div><div class="hint">Smazané položky se po 2 dnech odstraní navždy.</div></details>
 </div></div>
+<div id="ut" hidden></div>
 <script type="module">
 import{sync,put,del,ghDispatch,whoami,msg}from"./common.js";
 const $=i=>document.getElementById(i);
@@ -53,20 +60,26 @@ const CATS=[["Potraviny","#2a9d6f"],["Pečivo","#c77b2a"],["Ovoce a zelenina","#
 const ci=n=>{const i=CATS.findIndex(c=>c[0]===n);return i<0?CATS.length-1:i};
 let cat="Potraviny";try{const v=localStorage.getItem("shopcat");if(CATS.some(c=>c[0]===v))cat=v}catch(e){}
 function chips(){const b=$("cats");b.innerHTML="";CATS.forEach(([n,c])=>{const x=mk("button","cc"+(n===cat?" on":""));x.type="button";x.style.background=n===cat?c:"transparent";const i=document.createElement("i");i.style.background=n===cat?"#fff":c;x.append(i,document.createTextNode(n));x.onclick=()=>{cat=n;try{localStorage.setItem("shopcat",n)}catch(e){}chips()};b.append(x)})}
+let ut=null;
+function toast(txt,fn){const b=$("ut");b.innerHTML="";const sp=document.createElement("span");sp.textContent=txt;const u=document.createElement("button");u.type="button";u.textContent="Vrátit";u.onclick=()=>{fn();b.hidden=true;clearTimeout(ut)};b.append(sp,u);b.hidden=false;clearTimeout(ut);ut=setTimeout(()=>{b.hidden=true},6000)}
+const restore=t=>put("shop",{...t,del:false,delAt:0});
+const soft=t=>{put("shop",{...t,del:true,delAt:Date.now()});toast("Smazáno: "+t.title,()=>restore(t))};
 const ts=t=>Number(String(t.id).slice(0,13))||0;
 function row(t){const d=mk("div","tk"+(t.done?" dn":"")),c=document.createElement("input");c.type="checkbox";c.checked=t.done;c.setAttribute("aria-label",t.done?"Vrátit na seznam":"Koupeno");c.onchange=()=>{put("shop",{...t,done:c.checked});if(c.checked)qn("buy",t.title)};
 const k=CATS[ci(t.cat)],cd=mk("button","cd");cd.type="button";cd.style.background=k[1];cd.title="Kategorie: "+k[0]+" (klepnutím změníš)";cd.onclick=()=>put("shop",{...t,cat:CATS[(ci(t.cat)+1)%CATS.length][0]});
 d.append(c,mk("span","t",t.title),cd);
-const x=mk("button","x","×");x.title="Smazat";x.onclick=()=>del("shop",t.id);d.append(x);return d}
-function render(){const o=K.filter(t=>!t.done).sort((a,b)=>ts(a)-ts(b)),dn=K.filter(t=>t.done).sort((a,b)=>ts(b)-ts(a));
+const x=mk("button","x","×");x.title="Smazat";x.onclick=()=>soft(t);d.append(x);return d}
+function trow(t){const d=mk("div","tk tr");d.append(mk("span","t",t.title));const r=mk("button","ab","Vrátit");r.type="button";r.onclick=()=>restore(t);const x=mk("button","x","×");x.title="Smazat navždy";x.onclick=()=>{if(confirm("Smazat „"+t.title+"“ navždy?"))del("shop",t.id)};d.append(r,x);return d}
+function render(){const o=K.filter(t=>!t.done&&!t.del).sort((a,b)=>ts(a)-ts(b)),dn=K.filter(t=>t.done&&!t.del).sort((a,b)=>ts(b)-ts(a)),tr=K.filter(t=>t.del).sort((a,b)=>b.delAt-a.delAt);
+$("tsum").textContent="Smazané ("+tr.length+")";const te=$("trash");te.innerHTML="";if(!tr.length)te.innerHTML='<div class="empty">Nic.</div>';tr.forEach(t=>te.append(trow(t)));
 $("cnt").textContent=o.length?o.length+" položek":"";
 const l=$("open");l.innerHTML="";if(o.length)CATS.forEach(([n,c],i)=>{const g=o.filter(t=>ci(t.cat)===i);if(!g.length)return;const h=mk("div","gh"),d=document.createElement("i");d.style.background=c;h.append(d,document.createTextNode(n),mk("span","",g.length));l.append(h);g.forEach(t=>l.append(row(t)))});else l.innerHTML='<div class="empty" style="padding:8px 0">Nic není potřeba. 🎉</div>';
 $("dsec").hidden=!dn.length;$("dcnt").textContent="Koupeno ("+dn.length+")";
 const q=$("done");q.innerHTML="";dn.forEach(t=>q.append(row(t)));
 }
-$("clr").onclick=()=>K.filter(t=>t.done).forEach(t=>del("shop",t.id));
+$("clr").onclick=()=>{const a=K.filter(t=>t.done&&!t.del);if(!a.length)return;a.forEach(t=>put("shop",{...t,del:true,delAt:Date.now()}));toast("Smazáno koupených: "+a.length,()=>a.forEach(restore))};
 $("f").onsubmit=e=>{e.preventDefault();const p=$("title").value.split(/[,;]/).map(s=>s.trim()).filter(Boolean).slice(0,30);if(!p.length)return;
 const b=Date.now();p.forEach((title,i)=>{put("shop",{id:(b+i)+""+Math.floor(100+Math.random()*900),title:title.slice(0,100),done:false,cat});qn("add",title.slice(0,100))});$("f").reset();$("title").focus()};
 chips();render();
-sync("shop",d=>{K=d.map(t=>({id:t.id,title:String(t.title||""),done:t.done===true,cat:CATS.some(c=>c[0]===t.cat)?t.cat:"Ostatní"})).filter(t=>t.title);render()});
+sync("shop",d=>{K=d.map(t=>({id:t.id,title:String(t.title||""),done:t.done===true,del:t.del===true,delAt:Number(t.delAt)||0,cat:CATS.some(c=>c[0]===t.cat)?t.cat:"Ostatní"})).filter(t=>t.title);K.filter(t=>t.del&&t.delAt&&Date.now()-t.delAt>172800000).forEach(t=>del("shop",t.id));render()});
 </script></body></html>
