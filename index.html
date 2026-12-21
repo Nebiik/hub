@@ -53,7 +53,7 @@
 <a class="tile cal" href="kalendar.html"><span class="ic">🗓️</span><h2>Kalendář</h2><p id="cs">Načítám…</p><p class="sub" id="cn"></p></a>
 <a class="tile tsk" href="ukoly.html"><span class="ic">✅</span><h2>Úkoly</h2><p id="ts">Načítám…</p><p class="sub" id="tn"></p></a>
 <a class="tile shp" href="nakup.html"><span class="ic">🛒</span><h2>Nákup</h2><p id="ns">Načítám…</p><p class="sub" id="nn"></p></a>
-<a class="tile fin" href="finance.html"><span class="ic">💰</span><h2>Finance</h2><p id="fs">Načítám…</p><p class="sub" id="fn"></p></a>
+<a class="tile fin" href="finance.html"><span class="ic">💰</span><h2>Finance</h2><p id="fs">Načítám…</p><p class="sub" id="fn" style="font-weight:700;font-size:1.15em;opacity:1"></p></a>
 <a class="tile xw" href="krizovka.html"><span class="ic">🧩</span><h2>Křížovka</h2><p id="xs">Načítám…</p></a>
 <a class="tile ser" href="serialy.html"><span class="ic">📺</span><h2>Seriály</h2><p id="ss">Načítám…</p><p class="sub" id="sn"></p></a>
 </div>
@@ -75,6 +75,7 @@ import{sync,put,pput,hols,ymd,logout,occ,psync,dump,dn,pushOn,pushOff,pushIsOn}f
 import{KRIZ}from"./krizovky.js";
 import{nameDay}from"./names.js";
 import{weatherCode as wc}from"./lib.js";
+import{kc}from"./fin.js";
 import{VERSION,CHANGES}from"./version.js";
 const $=i=>document.getElementById(i),now=new Date(),td=ymd(now);
 const dt=now.toLocaleDateString("cs-CZ",{weekday:"long",day:"numeric",month:"long"});
@@ -94,7 +95,13 @@ psync("xw",d=>{const i=dn(td)%KRIZ.length,p=KRIZ[i],x=d.find(q=>q.id==="p"+i);
 if(x&&x.ok){$("xs").textContent="Dnešní vyluštěna ✓";return}
 if(x&&typeof x.g==="string"){const a=[...x.g];let n=0,f=0;p.g.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!=="#"&&ch!=="·"){n++;if(a[r*p.w+c]&&a[r*p.w+c]!==".")f++}}));$("xs").textContent="Dnešní rozluštěna z "+Math.round(f/n*100)+" %";return}
 $("xs").textContent="Dnešní křížovka čeká"});
-psync("fin",d=>{$("fs").textContent=d.some(x=>x.id===td)?"Dnes zadáno ✓":"Dnes ještě nezadáno";$("fn").textContent=d.length?d.length+" záznamů":""});
+psync("fin",d=>{
+  $("fs").textContent=d.some(x=>x.id===td)?"Dnes zadáno ✓":"Dnes ještě nezadáno";
+  // hodnota portfolia z posledního záznamu; při zapnutém "Skrýt částky" na Financích se nezobrazí
+  const last=d.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.id)).sort((a,b)=>a.id<b.id?-1:1).pop();
+  let hidden=false;try{hidden=localStorage.getItem("finhide")==="1"}catch(z){}
+  $("fn").textContent=last?(hidden?"••• Kč":kc((Number(last.c)||0)+(Number(last.s)||0))):"";
+});
 sync("series",d=>{const t=new Date().getDay(),w=d.filter(x=>x.st==="w"&&/^[0-6]$/.test(String(x.day))&&x.title),dl=x=>(+x.day-t+7)%7;
 const tdy=w.filter(x=>dl(x)===0).map(x=>String(x.title));$("ss").textContent=tdy.length?"Dnes: "+tdy.join(", "):"Dnes nic nevychází";
 const nx=w.filter(x=>dl(x)>0).sort((a,b)=>dl(a)-dl(b)).slice(0,2).map(x=>String(x.title)+" ("+["Ne","Po","Út","St","Čt","Pá","So"][+x.day]+")");$("sn").textContent=nx.length?"Příště: "+nx.join(", "):""});

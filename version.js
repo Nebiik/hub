@@ -1,5 +1,6 @@
 // Nejnovější změna je nahoře. Číslo verze se počítá samo podle počtu záznamů.
 export const CHANGES=[
+"Úvod: dlaždice Finance ukazuje hodnotu portfolia místo počtu záznamů (při skrytých částkách jen tečky)",
 "Finance: nový vzhled, graf s detailem po přejetí, rozložení portfolia, roční výnos, propady od maxima, nejlepší a nejhorší měsíc, cíl a export do CSV",
 "Pod kapotou: sdílený kód v lib.js a fin.js (žádné duplicity), automatické testy a kontrola kódu na GitHubu",
 "Nákup: celé řádky podbarvené barvou kategorie",
