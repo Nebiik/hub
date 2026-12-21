@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { dn, ad, occ, hols, hash, eventId, tokHash, parseIcs, prague, weatherCode } from "../lib.js";
+import { dn, ad, occ, hols, hash, eventId, tokHash, parseIcs, prague, weatherCode, plural, esc, heroHtml } from "../lib.js";
 
 test("datum: dn a ad", () => {
   assert.equal(dn("1970-01-02"), 1);
@@ -127,4 +127,24 @@ test("ics: přeskakuje soukromé, zrušené, složité opakování a výjimky", 
 test("ics: escapované znaky a zalomené řádky", () => {
   const { items } = parseIcs(wrap(ev(["UID:x", "DTSTART;VALUE=DATE:20250101", "SUMMARY:Ahoj\\, svět\\nřádek", " dál"])));
   assert.equal(items[0].title, "Ahoj, svět řádekdál");
+});
+
+test("plural: české skloňování", () => {
+  const f = n => plural(n, "položka", "položky", "položek");
+  assert.deepEqual([0, 1, 2, 4, 5, 11, 21].map(f), ["položek", "položka", "položky", "položky", "položek", "položek", "položek"]);
+});
+
+test("esc: neprojde žádné HTML", () => {
+  assert.equal(esc('<b onclick="x">&\'</b>'), "&lt;b onclick=&quot;x&quot;&gt;&amp;&#39;&lt;/b&gt;");
+});
+
+test("heroHtml: texty z uživatelských dat se ošetří, prázdné části se vynechají", () => {
+  const h = heroHtml({ lab: "Dnes", tot: "<img src=x>", chips: [{ l: "A", v: 3 }, { l: "B", v: "1", s: "x", warn: true }] });
+  assert.ok(!h.includes("<img"));
+  assert.ok(h.includes("&lt;img src=x&gt;"));
+  assert.ok(!h.includes('class="sub"'));
+  assert.equal((h.match(/class="chp/g) || []).length, 2);
+  assert.ok(h.includes("chp warn"));
+  assert.ok(!heroHtml({ lab: "x", tot: "y" }).includes("chips"));
+  assert.ok(heroHtml({ tot: "y", small: true }).includes("tot sm"));
 });
