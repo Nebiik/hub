@@ -3,17 +3,13 @@ import{getFirestore}from"firebase-admin/firestore";
 import{getMessaging}from"firebase-admin/messaging";
 import nodemailer from"nodemailer";
 import{nameDay}from"./names.js";
+import{ad,occ,prague,weatherCode as wc}from"./lib.js";
 const E=process.env,FORCE=E.FORCE==="true";
 if(!E.FIREBASE_SERVICE_ACCOUNT){console.error("Chybí FIREBASE_SERVICE_ACCOUNT.");process.exit(1)}
 initializeApp({credential:cert(JSON.parse(E.FIREBASE_SERVICE_ACCOUNT))});
 const db=getFirestore(),root=db.collection("spaces").doc("main");
-const pp=Object.fromEntries(new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Prague",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
-const today=pp.year+"-"+pp.month+"-"+pp.day,hour=+pp.hour,min=+pp.minute,ND=(E.MODE||"").startsWith("nameday"),MODE=ND?(FORCE||(hour===9&&min>=30)||hour===10||hour===11?"nameday":null):FORCE?(E.MODE==="evening"?"evening":"morning"):(hour>=7&&hour<12?"morning":hour>=20&&hour<23?"evening":null);
-const dn=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5,ad=(s,k)=>new Date((dn(s)+k)*864e5).toISOString().slice(0,10);
-function occ1(e,s){if(s<e.date||(e.until&&s>e.until))return false;const r=e.rep||(e.type==="bday"||e.type==="nday"?"y":"");
-if(!r)return s===e.date;if(r==="d")return true;if(r==="w")return(dn(s)-dn(e.date))%7===0;if(r==="m")return s.slice(8)===e.date.slice(8);return s.slice(5)===e.date.slice(5)}
-function occ(e,s){const L=e.end&&e.end>e.date?Math.min(366,dn(e.end)-dn(e.date)):0;for(let k=0;k<=L;k++)if(occ1(e,ad(s,-k)))return true;return false}
-const wc=c=>c===0?["☀️","Jasno"]:c===1?["🌤️","Převážně jasno"]:c===2?["⛅","Polojasno"]:c===3?["☁️","Zataženo"]:c<=48?["🌫️","Mlha"]:c<=55?["🌦️","Mrholení"]:c<=57?["🌧️","Mrznoucí mrholení"]:c<=65?["🌧️","Déšť"]:c<=67?["🌧️","Mrznoucí déšť"]:c<=77?["🌨️","Sněžení"]:c<=82?["🌦️","Přeháňky"]:c<=86?["🌨️","Sněhové přeháňky"]:["⛈️","Bouřka"];
+const pg=prague(new Date());
+const today=pg.d,hour=pg.h,min=pg.m,ND=(E.MODE||"").startsWith("nameday"),MODE=ND?(FORCE||(hour===9&&min>=30)||hour===10||hour===11?"nameday":null):FORCE?(E.MODE==="evening"?"evening":"morning"):(hour>=7&&hour<12?"morning":hour>=20&&hour<23?"evening":null);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const dm=s=>new Date(s+"T12:00:00").toLocaleDateString("cs-CZ",{day:"numeric",month:"numeric"});
 const lineE=e=>(e.time?e.time+" ":"")+e.title+(e.end&&e.end>e.date?" (do "+dm(e.end)+")":"");

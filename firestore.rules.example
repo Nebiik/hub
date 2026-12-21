@@ -1,0 +1,17 @@
+// ŠABLONA pravidel Firestore. Repo je veřejné, proto jsou tu zástupné e-maily.
+// Skutečná pravidla (se správnými adresami) jsou ve Firebase konzoli:
+// Firestore Database > Rules. Při změně je uprav tam, tenhle soubor jen drží tvar.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // sdílená data: jen dva povolení lidé
+    match /spaces/main/{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email in ['ADRESA_1@example.com', 'ADRESA_2@example.com'];
+    }
+    // soukromá data: jen vlastník (finance, tokeny, nastavení)
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

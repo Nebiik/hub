@@ -51,6 +51,7 @@ details.card summary{cursor:pointer;color:var(--mut);font-size:14px}details.card
 <script type="module">
 import{sync,put,del,hols,ymd,occ,msg}from"./common.js";
 import{nameDay}from"./names.js";
+import{parseIcs,eventId}from"./lib.js";
 const $=i=>document.getElementById(i),T=["meet","bday","nday","other"],PAL=[["red","Červená"],["orange","Oranžová"],["yellow","Žlutá"],["green","Zelená"],["blue","Modrá"],["purple","Fialová"],["pink","Růžová"],["grey","Šedá"]];
 let E=[],today=new Date(),view=new Date(today.getFullYear(),today.getMonth(),1),sel=ymd(today),editId=null;
 const evOn=s=>E.filter(e=>occ(e,s)).sort((a,b)=>(a.time||"")<(b.time||"")?-1:1);
@@ -77,33 +78,12 @@ $("upn").textContent=n?"("+n+")":"";
 if(!editId)$("date").value=sel}
 function start(e){editId=e.id;if(e.src==="gcal")msg("Událost se synchronizuje z Google Kalendáře: změna názvu, data a času se při další synchronizaci přepíše. Barvu a „Zadal“ můžeš měnit.");$("title").value=e.title;$("time").value=e.time||"";$("type").value=e.type;$("date").value=e.date;$("end").value=e.end||"";$("rep").value=e.rep||"";$("rem").value=e.rem||"";$("by").value=e.by||$("by").value;setCol(e.col||"");$("sb").textContent="Uložit změny";$("cancel").hidden=false;$("title").focus()}
 function stop(){editId=null;$("f").reset();$("by").value=lastBy();setCol("");$("sb").textContent="Přidat událost";$("cancel").hidden=true;render()}
-let pend=[],sk={};
-const bump=k=>sk[k]=(sk[k]||0)+1,un=v=>v.replace(/\\n/gi," ").replace(/\\([,;\\])/g,"$1"),hash=x=>{let h=5381;for(const c of x)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)+x.length.toString(36)};
-function fin(c){
-if(!c.DTSTART||!c.SUMMARY){bump("bez data nebo názvu");return}
-if(c["RECURRENCE-ID"]){bump("upravená výjimka z opakování");return}
-if(c.STATUS&&/CANCELLED/i.test(c.STATUS)){bump("zrušené");return}
-if($("skp").checked&&c.CLASS&&/PRIVATE|CONFIDENTIAL/i.test(c.CLASS)){bump("soukromé");return}
-const v=c.DTSTART,m=v.match(/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?$/);
-if(!m){bump("nečitelné datum");return}
-let d=m[1]+"-"+m[2]+"-"+m[3],t="";
-if(m[4]){if(m[7]){const x=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));d=ymd(x);t=String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0")}else t=m[4]+":"+m[5]}
-let rep="",until="";
-if(c.RRULE){const r={};c.RRULE.split(";").forEach(x=>{const[a,b]=x.split("=");r[a]=b});
-const F={DAILY:"d",WEEKLY:"w",MONTHLY:"m",YEARLY:"y"}[r.FREQ];
-if(!F||(r.INTERVAL&&r.INTERVAL!=="1")||r.BYSETPOS||(F==="m"&&r.BYDAY)||(F==="w"&&r.BYDAY&&r.BYDAY.includes(","))){bump("složité opakování");return}
-rep=F;
-if(r.UNTIL){const u=r.UNTIL.match(/^(\d{4})(\d\d)(\d\d)/);if(u)until=u[1]+"-"+u[2]+"-"+u[3]}
-else if(r.COUNT){const n=+r.COUNT-1,b=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10));if(F==="d")b.setDate(b.getDate()+n);if(F==="w")b.setDate(b.getDate()+7*n);if(F==="m")b.setMonth(b.getMonth()+n);if(F==="y")b.setFullYear(b.getFullYear()+n);until=ymd(b)}}
-let end="";const w=c.DTEND&&c.DTEND.match(/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?$/);
-if(w){const e2=w[4]?(w[7]?ymd(new Date(Date.UTC(+w[1],+w[2]-1,+w[3],+w[4],+w[5]))):w[1]+"-"+w[2]+"-"+w[3]):ymd(new Date(+w[1],+w[2]-1,+w[3]-1));if(e2>d)end=e2}
-pend.push({uid:c.UID||v+c.SUMMARY,date:d,time:t,title:un(c.SUMMARY).slice(0,80),rep,until,end})}
-function parse(txt){let c=null;txt.replace(/\r?\n[ \t]/g,"").split(/\r?\n/).forEach(l=>{if(l==="BEGIN:VEVENT"){c={};return}if(l==="END:VEVENT"){if(c)fin(c);c=null;return}if(!c)return;const i=l.indexOf(":");if(i<0)return;const k=l.slice(0,i).split(";")[0].toUpperCase();if(!(k in c))c[k]=l.slice(i+1)})}
-$("ics").onchange=async()=>{pend=[];sk={};for(const f of $("ics").files)parse(await f.text());
+let pend=[];
+$("ics").onchange=async()=>{pend=[];const sk={};for(const f of $("ics").files){const r=parseIcs(await f.text(),{skipPrivate:$("skp").checked});pend.push(...r.items);for(const[q,n]of Object.entries(r.skipped))sk[q]=(sk[q]||0)+n}
 const sx=Object.entries(sk).map(([k,v])=>v+"× "+k).join(", ");
 $("pv").textContent=(pend.length?"Nalezeno "+pend.length+" událostí ("+pend.filter(e=>e.rep).length+" opakujících se).":"V souboru se nic nenašlo.")+(sx?" Přeskočeno: "+sx+".":"");$("go").hidden=!pend.length};
 $("go").onclick=async()=>{$("go").disabled=true;let n=0;
-for(let i=0;i<pend.length;i+=25){await Promise.all(pend.slice(i,i+25).map(e=>{const id="i"+hash(e.uid),x=E.find(q=>q.id===id)||{};return put("events",{id,date:e.date,time:e.time,title:e.title,type:"other",by:x.by||$("iown").value,col:x.col||"",rem:x.rem||"",rep:e.rep,until:e.until,end:e.end})}));n=Math.min(i+25,pend.length);$("pv").textContent="Přeneseno "+n+" z "+pend.length+"…"}
+for(let i=0;i<pend.length;i+=25){await Promise.all(pend.slice(i,i+25).map(e=>{const id=eventId(e.uid),x=E.find(q=>q.id===id)||{};return put("events",{id,date:e.date,time:e.time,title:e.title,type:"other",by:x.by||$("iown").value,col:x.col||"",rem:x.rem||"",rep:e.rep,until:e.until,end:e.end})}));n=Math.min(i+25,pend.length);$("pv").textContent="Přeneseno "+n+" z "+pend.length+"…"}
 $("pv").textContent="Hotovo, přeneseno "+n+" událostí.";$("go").disabled=false;$("go").hidden=true;$("ics").value="";pend=[]};
 let colv="";
 const lastBy=()=>{try{return localStorage.getItem("hubby")||"Tom"}catch(z){return"Tom"}};

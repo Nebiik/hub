@@ -1,5 +1,7 @@
 // Nejnovější změna je nahoře. Číslo verze se počítá samo podle počtu záznamů.
 export const CHANGES=[
+"Finance: nový vzhled, graf s detailem po přejetí, rozložení portfolia, roční výnos, propady od maxima, nejlepší a nejhorší měsíc, cíl a export do CSV",
+"Pod kapotou: sdílený kód v lib.js a fin.js (žádné duplicity), automatické testy a kontrola kódu na GitHubu",
 "Nákup: celé řádky podbarvené barvou kategorie",
 "Nákup: koš (smazané položky jdou 2 dny vrátit) a tlačítko Vrátit hned po smazání",
 "Nákup: kategorie (Potraviny, Pečivo, Drogerie, Domácnost…) s barvami a seskupením seznamu",
