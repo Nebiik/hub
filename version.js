@@ -1,5 +1,6 @@
 // Nejnovější změna je nahoře. Číslo verze se počítá samo podle počtu záznamů.
 export const CHANGES=[
+"Finance: oprava tlačítka Vklad, které nic neukládalo (graf měl stejné id jako políčko Částka)",
 "Sjednocený vzhled: Nákup, Úkoly, Seriály a Kalendář mají nahoře hlavní kartu ve stejné barvě jako jejich dlaždice (co zbývá koupit, úkoly po termínu, co dnes vychází, dnešní události); sdílené styly jsou ve style.css",
 "Kalendář: oprava přetékání měsíční mřížky na užších telefonech",
 "Úvod: dlaždice Finance ukazuje hodnotu portfolia místo počtu záznamů (při skrytých částkách jen tečky)",

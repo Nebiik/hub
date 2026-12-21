@@ -207,7 +207,7 @@ function renderChart() {
   const Y = v => T + (1 - (v - mn) / (mx - mn)) * (H - T - B);
 
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graf vývoje portfolia"><defs>
-    <linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ac)" stop-opacity=".28"/><stop offset="1" style="stop-color:var(--ac)" stop-opacity="0"/></linearGradient></defs>`;
+    <linearGradient id="chgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ac)" stop-opacity=".28"/><stop offset="1" style="stop-color:var(--ac)" stop-opacity="0"/></linearGradient></defs>`;
   // mřížka a popisky osy y
   ticks.forEach(v => {
     const y = Y(v).toFixed(1);
@@ -229,7 +229,7 @@ function renderChart() {
     const path = s.pts.map((p, i) => (i ? "L" : "M") + X(p.d).toFixed(1) + " " + Y(p.v).toFixed(1)).join("");
     if (s.k === "t") {
       const base = Y(mode === "pnl" ? 0 : mn).toFixed(1);
-      svg += `<path d="${path}L${X(t1).toFixed(1)} ${base}L${X(t0).toFixed(1)} ${base}Z" fill="url(#ga)"/>`;
+      svg += `<path d="${path}L${X(t1).toFixed(1)} ${base}L${X(t0).toFixed(1)} ${base}Z" fill="url(#chgrad)"/>`;
     }
     svg += `<path d="${path}" fill="none" style="stroke:${COL[s.k]}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
     const q = s.pts[s.pts.length - 1];
