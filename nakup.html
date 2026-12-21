@@ -2,10 +2,7 @@
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><title>Nákup</title><link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#3a4fd7">
 <style>
-[hidden]{display:none!important}
-.stack{display:grid;gap:14px}
-.hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
-.hd h2{font-size:18px;margin:0}.hd span{color:var(--mut);font-size:14px}
+.hd span{color:var(--mut);font-size:14px}
 .tk{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--br);font-size:17px}
 .tk:first-child{border-top:0}
 .tk input{width:24px;height:24px;accent-color:var(--ac);flex:none;margin:0}
@@ -24,7 +21,6 @@
 #cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .cc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--br);background:transparent;border-radius:999px;padding:6px 11px;font-size:13px;color:var(--tx);cursor:pointer}
 .cc i{width:9px;height:9px;border-radius:50%;display:inline-block}.cc.on{color:#fff;border-color:transparent}
-.ab{border:1px solid var(--br);background:transparent;border-radius:10px;padding:5px 10px;font-size:13px;cursor:pointer;color:var(--tx);white-space:nowrap}
 details summary{cursor:pointer;font:700 15px var(--f)}details[open] summary{margin-bottom:8px}
 .tk.tr .t{opacity:.55}
 #ut{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:90;display:flex;align-items:center;gap:14px;background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:14px;font-size:14px;max-width:calc(100% - 110px)}
@@ -33,6 +29,7 @@ details summary{cursor:pointer;font:700 15px var(--f)}details[open] summary{marg
 <body><div class="wrap" style="max-width:640px">
 <header><a href="index.html">‹ HUB</a><h1>Nákup</h1></header><div id="msg"></div>
 <div class="stack">
+<section class="card hero" id="hero" style="--h1:#c25a16;--h2:#9a3f10"></section>
 <section class="card">
 <div class="hd"><h2>Koupit</h2><span id="cnt"></span></div>
 <div id="open"></div>
@@ -50,6 +47,7 @@ details summary{cursor:pointer;font:700 15px var(--f)}details[open] summary{marg
 <div id="ut" hidden></div>
 <script type="module">
 import{sync,put,del,ghDispatch,whoami,msg}from"./common.js";
+import{heroHtml,plural}from"./lib.js";
 const $=i=>document.getElementById(i);
 let K=[];
 const mk=(t,c,x)=>{const n=document.createElement(t);n.className=c;if(x!=null)n.textContent=x;return n};
@@ -72,9 +70,17 @@ d.classList.add("cat");d.style.background=k[1]+"2b";d.style.boxShadow="inset 4px
 d.append(c,mk("span","t",t.title),cd);
 const x=mk("button","x","×");x.title="Smazat";x.onclick=()=>soft(t);d.append(x);return d}
 function trow(t){const d=mk("div","tk tr");d.append(mk("span","t",t.title));const r=mk("button","ab","Vrátit");r.type="button";r.onclick=()=>restore(t);const x=mk("button","x","×");x.title="Smazat navždy";x.onclick=()=>{if(confirm("Smazat „"+t.title+"“ navždy?"))del("shop",t.id)};d.append(r,x);return d}
+// hlavní karta: kolik zbývá koupit a které kategorie mají nejvíc položek
+function hero(o,dn,tr){
+  const top=CATS.map(([n],i)=>[n,o.filter(t=>ci(t.cat)===i).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  $("hero").innerHTML=heroHtml(o.length
+    ?{lab:"Zbývá koupit",tot:o.length+" "+plural(o.length,"položka","položky","položek"),sub:dn.length?"Už koupeno: "+dn.length:"",chips:top.map(([n,c])=>({l:n,v:c}))}
+    :{lab:"Nákup",tot:"Nic není potřeba 🎉",sub:dn.length?"Koupeno: "+dn.length:""});
+}
 function render(){const o=K.filter(t=>!t.done&&!t.del).sort((a,b)=>ts(a)-ts(b)),dn=K.filter(t=>t.done&&!t.del).sort((a,b)=>ts(b)-ts(a)),tr=K.filter(t=>t.del).sort((a,b)=>b.delAt-a.delAt);
 $("tsum").textContent="Smazané ("+tr.length+")";const te=$("trash");te.innerHTML="";if(!tr.length)te.innerHTML='<div class="empty">Nic.</div>';tr.forEach(t=>te.append(trow(t)));
 $("cnt").textContent=o.length?o.length+" položek":"";
+hero(o,dn,tr);
 const l=$("open");l.innerHTML="";if(o.length)CATS.forEach(([n,c],i)=>{const g=o.filter(t=>ci(t.cat)===i);if(!g.length)return;const h=mk("div","gh"),d=document.createElement("i");d.style.background=c;h.append(d,document.createTextNode(n),mk("span","",g.length));l.append(h);g.forEach(t=>l.append(row(t)))});else l.innerHTML='<div class="empty" style="padding:8px 0">Nic není potřeba. 🎉</div>';
 $("dsec").hidden=!dn.length;$("dcnt").textContent="Koupeno ("+dn.length+")";
 const q=$("done");q.innerHTML="";dn.forEach(t=>q.append(row(t)));

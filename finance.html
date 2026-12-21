@@ -2,12 +2,9 @@
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><title>Finance</title><link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#3a4fd7">
 <style>
-.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-.stack>*{min-width:0}
 .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
 .hd h2{font-size:18px;margin:0}
 .hd small{color:var(--mut);font-size:12px}
-.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .lb{display:grid;gap:4px;font-size:13px;color:var(--mut);min-width:0}
 .lb input,.lb select{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--br);border-radius:12px;background:var(--bg);font-size:16px}
 .hint{color:var(--mut);font-size:12px;margin-top:8px}
@@ -18,17 +15,6 @@ details[open] summary{margin-bottom:8px}
 .hs .ev{cursor:pointer}
 .eye{margin-left:auto;font-size:13px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--br);cursor:pointer;white-space:nowrap}
 .hide .num,.hide #chbox,.hide .alloc,.hide .hs{filter:blur(8px)}
-
-/* hlavní číslo */
-.hero{background:linear-gradient(135deg,#6d46c9,#3a4fd7);color:#fff;border:0;padding:20px}
-.hero .lab{font-size:13px;opacity:.8}
-.hero .tot{font:700 clamp(34px,10vw,48px)/1.05 var(--f);letter-spacing:-.02em;margin:2px 0 4px}
-.hero .sub{font-size:14px;opacity:.85}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.chp{flex:1 1 0;min-width:92px;background:rgba(255,255,255,.16);border-radius:14px;padding:8px 10px}
-.chp small{display:block;font-size:11px;opacity:.8}
-.chp b{display:block;font-size:15px}
-.chp span{font-size:12px;opacity:.85}
 
 /* graf */
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
@@ -83,7 +69,7 @@ td b{display:block;font-weight:600}td small{display:block;opacity:.8;font-size:1
 <header><a href="index.html">‹ HUB</a><h1>Finance</h1><button class="eye" id="eye" type="button">Skrýt částky</button></header><div id="msg"></div>
 <div class="stack">
 
-<section class="card hero" id="hero"></section>
+<section class="card hero" id="hero" style="--h1:#6d46c9;--h2:#3a4fd7"></section>
 
 <section class="card">
   <div class="hd"><h2>Zápis hodnoty</h2></div>

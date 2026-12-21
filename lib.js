@@ -187,3 +187,21 @@ export function parseIcs(txt, { skipPrivate = true } = {}) {
   });
   return { items, skipped };
 }
+
+/* ---------- text a hlavní karta stránky ---------- */
+
+// České skloňování podle počtu: 1 položka, 2 až 4 položky, jinak položek
+export const plural = (n, one, few, many) => (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
+
+// Ošetření textu pro vložení do HTML (názvy seriálů, úkolů a podobně píše uživatel)
+export const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// HTML hlavní karty nahoře na stránce. Styl je ve style.css (.hero).
+//   lab: malý popisek, tot: velký text (small: menší písmo pro delší text), sub: řádek pod ním,
+//   chips: [{l: popisek, v: hodnota, s: drobný doplněk, warn: zvýrazni}]
+export function heroHtml({ lab = "", tot = "", sub = "", chips = [], small = false } = {}) {
+  const chip = c => `<div class="chp${c.warn ? " warn" : ""}"><small>${esc(c.l)}</small><b>${esc(c.v)}</b>${c.s ? `<span>${esc(c.s)}</span>` : ""}</div>`;
+  return `<div class="lab">${esc(lab)}</div><div class="tot${small ? " sm" : ""}">${esc(tot)}</div>`
+    + (sub ? `<div class="sub">${esc(sub)}</div>` : "")
+    + (chips.length ? `<div class="chips">${chips.map(chip).join("")}</div>` : "");
+}

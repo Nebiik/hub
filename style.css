@@ -70,3 +70,23 @@ details[open]>:not(summary){animation:in .3s ease-out}
 .tile:hover .ic{animation-duration:1s}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- sdílené součásti stránek ---------- */
+[hidden]{display:none!important}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.stack>*{min-width:0}
+.hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}.hd h2{font-size:18px;margin:0}
+.ab{border:1px solid var(--br);background:transparent;border-radius:10px;padding:5px 10px;font-size:13px;cursor:pointer;color:var(--tx);white-space:nowrap}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+
+/* hlavní karta nahoře na stránce; barvy se nastaví na stránce přes --h1 a --h2 */
+.hero{background:linear-gradient(135deg,var(--h1,#6d46c9),var(--h2,#3a4fd7));color:#fff;border:0;padding:20px}
+.hero .lab{font-size:13px;opacity:.82}
+.hero .tot{font:700 clamp(34px,10vw,48px)/1.05 var(--f);letter-spacing:-.02em;margin:2px 0 4px;overflow-wrap:anywhere}
+.hero .tot.sm{font-size:clamp(22px,6.5vw,30px);line-height:1.15;letter-spacing:-.01em}
+.hero .sub{font-size:14px;opacity:.88}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chp{flex:1 1 0;min-width:92px;background:rgba(255,255,255,.16);border-radius:14px;padding:8px 10px}
+.chp small{display:block;font-size:11px;opacity:.82}
+.chp b{display:block;font-size:15px}
+.chp span{font-size:12px;opacity:.85}
+.chp.warn{background:#fff;color:#b3261e}.chp.warn small{opacity:.9}
