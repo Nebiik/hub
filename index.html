@@ -12,13 +12,16 @@
 .tile{display:flex;flex-direction:column;gap:4px;min-height:150px;padding:18px;border-radius:24px;color:#fff;text-decoration:none}
 .tile h2{font:700 24px/1.1 var(--f);margin:auto 0 2px}
 .tile p{margin:0;font-size:15px}.tile .sub{opacity:.78;font-size:13px}
-.ic{font-size:36px;line-height:1}
+.ic{line-height:1}
+.tile{background-image:linear-gradient(150deg,rgba(255,255,255,.16),rgba(0,0,0,.16));box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.tile .ic{width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:30px}
 .tile:active{transform:scale(.98)}
 .cal{grid-column:1/-1;background:#3a4fd7;min-height:200px}.tsk{background:#0c8a7a}
 .shp{background:#c25a16}.xw{background:#b03a6f}.ser{background:#1f6f8b;grid-column:1/-1;min-height:120px}.fin{background:#6d46c9}
 .soon{background:transparent;color:var(--mut);border:1.5px dashed var(--br)}
 .soon:last-child{grid-column:1/-1;min-height:96px}
 @media(min-width:720px){.bento{grid-template-columns:repeat(6,1fr)}.cal{grid-column:span 4}.tsk,.soon,.shp,.fin,.xw{grid-column:span 2}}
+.day{margin-bottom:12px}
 .wx{padding:0;overflow:hidden;margin-bottom:6px;border-radius:24px}
 .wxs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .wxs::-webkit-scrollbar{display:none}
@@ -46,6 +49,7 @@
 </style></head>
 <body><div class="wrap">
 <div class="top"><div><div class="gt" id="gt"></div><div class="big" id="dt"></div><div class="nm" id="nm"></div><span class="chip" id="dk"></span></div><a href="#" id="rc">Odhlásit se</a></div>
+<section class="card hero day" id="day" style="--h1:#3a4fd7;--h2:#2b3aa8"><div class="lab">Přehled dne</div><div class="tot sm">Načítám…</div></section>
 <section class="card wx"><div class="wxs" id="wxs"><div class="sl empty">Načítám počasí…</div></div>
 <div class="wxn"><button class="nb" id="wp" type="button" aria-label="Předchozí den">‹</button><span id="wxd"></span><button class="nb" id="wn" type="button" aria-label="Další den">›</button></div></section>
 <p class="wxa"><a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a></p>
@@ -74,7 +78,7 @@
 import{sync,put,pput,hols,ymd,logout,occ,psync,dump,dn,pushOn,pushOff,pushIsOn}from"./common.js";
 import{KRIZ}from"./krizovky.js";
 import{nameDay}from"./names.js";
-import{weatherCode as wc}from"./lib.js";
+import{weatherCode as wc,heroHtml,plural}from"./lib.js";
 import{kc}from"./fin.js";
 import{VERSION,CHANGES}from"./version.js";
 const $=i=>document.getElementById(i),now=new Date(),td=ymd(now);
@@ -85,12 +89,30 @@ const h=hols(now.getFullYear())[td],w=now.getDay()%6==0,ch=$("dk");
 ch.textContent=h?"Státní svátek: "+h:w?"Víkend":"Pracovní den";ch.className="chip"+(h?" hol":w?" wk":"");
 $("rc").onclick=e=>{e.preventDefault();logout().then(()=>location.reload())};
 const on=(E,s)=>E.filter(e=>occ(e,s));
+// přehled dne: každá kolekce se doplní, jakmile se načte
+const S={ev:null,tk:null,sh:null,sr:null,wx:null};
+function day(){
+  const L=v=>v===null?"…":v;
+  const ev=S.ev,tk=S.tk,tms=ev?ev.map(e=>e.time).filter(Boolean).sort():[];
+  const tot=ev===null?"Načítám…":ev.length?"Dnes "+ev.length+" "+plural(ev.length,"událost","události","událostí")+(tms.length?", první v "+tms[0]:""):"Dnes nic nenaplánováno";
+  let sub="";const w=S.wx;
+  if(w)sub=w.rain>=60?"Bude pršet ("+w.rain+" %), vezmi deštník":w.tmax!=null?"Venku až "+w.tmax+"°, "+w.tx.toLowerCase():"";
+  const chips=[
+    {l:"Události",v:L(ev&&ev.length),s:ev&&ev.length?"":"dnes volno"},
+    tk&&tk.over?{l:"Úkoly",v:tk.over+" po termínu",warn:true}:{l:"Úkoly",v:tk?tk.open+" otevřených":"…",s:tk&&tk.today?tk.today+" dnes":""},
+    {l:"K nákupu",v:S.sh===null?"…":S.sh},
+    {l:"Seriály dnes",v:S.sr===null?"…":S.sr}
+  ];
+  $("day").innerHTML=heroHtml({lab:"Přehled dne",tot,sub,chips,small:true});
+}
+day();
 sync("events",d=>{const E=d.filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.date)&&e.title).map(e=>({date:e.date,type:e.type,title:String(e.title),time:String(e.time||""),rep:e.rep||"",until:/^\d{4}-\d\d-\d\d$/.test(e.until)?e.until:"",end:/^\d{4}-\d\d-\d\d$/.test(e.end)?e.end:""}));
 const t=on(E,td),n=[];
 for(let k=1;k<=30&&n.length<2;k++){const dd=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k);on(E,ymd(dd)).forEach(e=>{if(n.length<2)n.push(dd.toLocaleDateString("cs-CZ",{day:"numeric",month:"numeric"})+" "+e.title)})}
+S.ev=t;day();
 $("cs").textContent=t.length?"Dnes: "+t.map(e=>(e.time?e.time+" ":"")+e.title).join(", "):"Dnes nic naplánováno";
 $("cn").textContent=n.length?"Příště: "+n.join(", "):""});
-sync("shop",d=>{const o=d.filter(t=>t.done!==true&&t.title&&t.del!==true);$("ns").textContent=o.length?o.length+" k nákupu":"Nic není potřeba";$("nn").textContent=o.slice(0,3).map(t=>String(t.title)).join(", ")});
+sync("shop",d=>{const o=d.filter(t=>t.done!==true&&t.title&&t.del!==true);S.sh=o.length;day();$("ns").textContent=o.length?o.length+" k nákupu":"Nic není potřeba";$("nn").textContent=o.slice(0,3).map(t=>String(t.title)).join(", ")});
 psync("xw",d=>{const i=dn(td)%KRIZ.length,p=KRIZ[i],x=d.find(q=>q.id==="p"+i);
 if(x&&x.ok){$("xs").textContent="Dnešní vyluštěna ✓";return}
 if(x&&typeof x.g==="string"){const a=[...x.g];let n=0,f=0;p.g.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!=="#"&&ch!=="·"){n++;if(a[r*p.w+c]&&a[r*p.w+c]!==".")f++}}));$("xs").textContent="Dnešní rozluštěna z "+Math.round(f/n*100)+" %";return}
@@ -103,9 +125,9 @@ psync("fin",d=>{
   $("fn").textContent=last?(hidden?"••• Kč":kc((Number(last.c)||0)+(Number(last.s)||0))):"";
 });
 sync("series",d=>{const t=new Date().getDay(),w=d.filter(x=>x.st==="w"&&/^[0-6]$/.test(String(x.day))&&x.title),dl=x=>(+x.day-t+7)%7;
-const tdy=w.filter(x=>dl(x)===0).map(x=>String(x.title));$("ss").textContent=tdy.length?"Dnes: "+tdy.join(", "):"Dnes nic nevychází";
+const tdy=w.filter(x=>dl(x)===0).map(x=>String(x.title));S.sr=tdy.length;day();$("ss").textContent=tdy.length?"Dnes: "+tdy.join(", "):"Dnes nic nevychází";
 const nx=w.filter(x=>dl(x)>0).sort((a,b)=>dl(a)-dl(b)).slice(0,2).map(x=>String(x.title)+" ("+["Ne","Po","Út","St","Čt","Pá","So"][+x.day]+")");$("sn").textContent=nx.length?"Příště: "+nx.join(", "):""});
-sync("tasks",d=>{const o=d.filter(t=>t.done!==true),od=o.filter(t=>t.due&&t.due<td).length;
+sync("tasks",d=>{const o=d.filter(t=>t.done!==true),od=o.filter(t=>t.due&&t.due<td).length;S.tk={open:o.length,over:od,today:o.filter(t=>t.due===td).length};day();
 $("ts").textContent=o.length?o.length+" otevřených":"Vše hotovo";$("tn").textContent=od?od+" po termínu":""});
 
 const WX={lat:49.1951,lon:16.6068};
@@ -120,12 +142,16 @@ s.querySelector(".wd").textContent=day;box.append(s);
 const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Den "+(i+1));b.onclick=()=>box.scrollTo({left:i*box.clientWidth,behavior:"smooth"});dots.append(b)}
 const mark=()=>{const i=Math.round(box.scrollLeft/box.clientWidth);[...dots.children].forEach((b,j)=>b.classList.toggle("on",j===i))};
 box.onscroll=mark;mark();
+S.wx={rain:D.precipitation_probability_max[0]==null?0:Math.round(D.precipitation_probability_max[0]),tmax:D.temperature_2m_max[0]==null?null:Math.round(D.temperature_2m_max[0]),tx:wc(D.weather_code[0])[1]};day();
 $("wp").onclick=()=>box.scrollBy({left:-box.clientWidth,behavior:"smooth"});$("wn").onclick=()=>box.scrollBy({left:box.clientWidth,behavior:"smooth"})}
 async function loadWx(){let d;try{const c=JSON.parse(localStorage.getItem("wx")||"null");if(c&&Date.now()-c.t<18e5)d=c.d}catch(z){}
 if(!d){try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+WX.lat+"&longitude="+WX.lon+"&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FPrague&forecast_days=6");if(!r.ok)throw 0;d=await r.json();try{localStorage.setItem("wx",JSON.stringify({t:Date.now(),d}))}catch(z){}}catch(z){$("wxs").innerHTML='<div class="sl empty">Počasí se nepodařilo načíst.</div>';return}}
 draw(d)}
 $("vb").textContent="HUB v"+VERSION+" · Co je nového";
 $("vb").onclick=()=>{$("vl").hidden=!$("vl").hidden;$("bkp").hidden=true;$("ntp").hidden=true};
+// připomínka zálohy: po 30 dnech se tlačítko změní
+const bkAge=()=>{try{const v=Number(localStorage.getItem("lastbk"));return v?Math.floor((Date.now()-v)/864e5):null}catch(z){return null}};
+(()=>{const a=bkAge();if(a===null||a>=30)$("bkb").textContent="Záloha dat ⚠️"})();
 $("bkb").onclick=()=>{$("bkp").hidden=!$("bkp").hidden;$("vl").hidden=true;$("ntp").hidden=true};
 $("ntb").onclick=()=>{$("ntp").hidden=!$("ntp").hidden;$("vl").hidden=true;$("bkp").hidden=true};
 let st={who:"",shop:true,cal:true,fin:true,nday:true};
@@ -139,7 +165,8 @@ $("ngs").onclick=async()=>{const t=$("ngh").value.trim();if(!t){$("ngm").textCon
 psync("settings",d=>{const x=d.find(q=>q.id==="notif");if(x)st={who:x.who||"",shop:x.shop!==false,cal:x.cal!==false,fin:x.fin!==false,nday:x.nday!==false};showSt();greet()});
 pst();showSt();greet();
 $("bk").onclick=async()=>{const bn=$("bn");bn.textContent="Připravuji…";try{const d=await dump();d.verze=VERSION;const name="hub-zaloha-"+ymd(new Date())+".json",f=new File([JSON.stringify(d,null,1)],name,{type:"application/json"});
-const c=d.sdilene,k=d.soukrome;bn.textContent="Záloha připravena: událostí "+c.events.length+", úkolů "+c.tasks.length+", nákup "+c.shop.length+", záznamů financí "+k.fin.length+".";
+const c=d.sdilene,k=d.soukrome;try{localStorage.setItem("lastbk",String(Date.now()));$("bkb").textContent="Záloha dat"}catch(z){}
+bn.textContent="Záloha připravena: událostí "+c.events.length+", úkolů "+c.tasks.length+", nákup "+c.shop.length+", záznamů financí "+k.fin.length+".";
 if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name})}catch(e){}}
 else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}}
 catch(e){bn.textContent="Zálohu se nepodařilo vytvořit."}};

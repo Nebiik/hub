@@ -1,5 +1,7 @@
 // Nejnovější změna je nahoře. Číslo verze se počítá samo podle počtu záznamů.
 export const CHANGES=[
+"Úvod: nahoře přehled dne (události, úkoly po termínu, nákup, seriály a upozornění na déšť); dlaždice mají jemný přechod a ikonu v kroužku; tlačítko Záloha dat upozorní po 30 dnech",
+"Offline: HUB se otevře i bez signálu a nákupní seznam zůstane k dispozici, změny se odešlou po připojení",
 "Finance: oprava tlačítka Vklad, které nic neukládalo (graf měl stejné id jako políčko Částka)",
 "Sjednocený vzhled: Nákup, Úkoly, Seriály a Kalendář mají nahoře hlavní kartu ve stejné barvě jako jejich dlaždice (co zbývá koupit, úkoly po termínu, co dnes vychází, dnešní události); sdílené styly jsou ve style.css",
 "Kalendář: oprava přetékání měsíční mřížky na užších telefonech",
